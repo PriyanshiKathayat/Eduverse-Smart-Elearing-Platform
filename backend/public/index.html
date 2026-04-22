@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart E-Learning Platform</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="main-header">
+      <nav class="navbar">
+        <ul>
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#registerSection">Register</a></li>
+          <li><a href="#loginSection">Login</a></li>
+          <li><a href="#coursesSection">Courses</a></li>
+          <li><a href="#teacherSection">Teacher</a></li>
+          <li><a href="#adminSection">Admin</a></li>
+          <li><a href="#" id="logoutLink">Logout</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section id="hero" class="hero-section">
+        <div class="hero-content">
+          <h1>Learn from the best instructors</h1>
+          <p>
+            Discover thousands of courses on programming, business, and more.
+          </p>
+          <input
+            id="courseSearch"
+            type="text"
+            placeholder="Search for anything"
+          />
+          <div class="categories">
+            <button onclick="filterCourses('all')">All</button>
+            <button onclick="filterCourses('web')">Web Development</button>
+            <button onclick="filterCourses('data')">Data Science</button>
+            <button onclick="filterCourses('business')">Business</button>
+          </div>
+        </div>
+      </section>
+      <section id="featured" class="featured-section">
+        <h2>Featured Courses</h2>
+        <div id="featuredcourses" class="course-grid"></div>
+      </section>
+
+      <!-- Register Section -->
+      <section id="registerSection" class="auth-section" style="display: none">
+        <h2>Register</h2>
+        <input id="registerName" placeholder="Name" />
+        <input id="registerEmail" placeholder="Email" />
+        <input id="registerPassword" type="password" placeholder="Password" />
+        <select id="registerRole">
+          <option value="student">Student - Learn courses</option>
+          <option value="teacher">Teacher - Create courses</option>
+        </select>
+        <button onclick="register()">Register</button>
+      </section>
+
+      <!-- Login Section -->
+      <section id="loginSection" class="auth-section" style="display: none">
+        <h2>Login</h2>
+        <input id="loginEmail" placeholder="Email" />
+        <input id="loginPassword" type="password" placeholder="Password" />
+        <button onclick="login()">Login</button>
+      </section>
+
+      <!-- Courses Section -->
+      <section id="coursesSection" style="display: none">
+        <h2>Available Courses</h2>
+        <div id="allcourses"></div>
+        <div id="myCourses"></div>
+      </section>
+
+      <!-- Teacher Section -->
+      <section
+        id="teacherSection"
+        class="dashboard-section"
+        style="display: none"
+      >
+        <h2>Teacher Dashboard</h2>
+        <div class="create-course">
+          <h3>Create New Course</h3>
+          <input id="courseName" placeholder="Course Title" />
+          <textarea id="courseDesc" placeholder="Description"></textarea>
+          <button onclick="addCourse()">Create</button>
+        </div>
+        <div class="my-courses">
+          <h3>My Courses</h3>
+          <div id="teacherCourses"></div>
+        </div>
+      </section>
+
+      <!-- Admin Section -->
+      <section
+        id="adminSection"
+        class="dashboard-section"
+        style="display: none"
+      >
+        <h2>Admin Dashboard</h2>
+        <div id="admin-root" class="admin-dashboard"></div>
+      </section>
+
+      <!-- Hero Banner -->
+      <section class="hero-banner">
+        <div class="banner-content">
+          <h1>Champions are made, not born</h1>
+          <p>
+            Buy any course or subscription for a chance to win exclusive
+            rewards.
+          </p>
+          <div class="cta-buttons">
+            <button class="cta-btn">Enter to win</button>
+            <button class="cta-btn secondary">Learn more</button>
+          </div>
+          <p class="promo-note">No purchase required. Terms apply.</p>
+        </div>
+      </section>
+
+      <!-- Category Grid -->
+      <section class="categories-grid">
+        <div class="category-card">
+          <img src="images/ai.png" alt="Generative AI" />
+          <h3>Generative AI</h3>
+        </div>
+        <div class="category-card">
+          <img src="images/cert.png" alt="IT Certifications" />
+          <h3>IT Certifications</h3>
+        </div>
+        <div class="category-card">
+          <img src="images/data.png" alt="Data Science" />
+          <h3>Data Science</h3>
+        </div>
+      </section>
+
+      <!-- CSS-controlled Modals (NO INLINE STYLES) -->
+      <div id="editCourseModal" class="modal">
+        <div class="modal-content">
+          <h3>Edit Course</h3>
+          <input id="editCourseTitle" placeholder="Course Title" />
+          <textarea id="editCourseDesc" placeholder="Description"></textarea>
+          <button onclick="saveCourseEdit()">Save</button>
+          <button onclick="closeEditModal()">Cancel</button>
+        </div>
+      </div>
+
+      <div id="videoModal" class="modal">
+        <div class="modal-content">
+          <h3>Upload Video</h3>
+          <p style="color: #666; font-size: 0.9em">
+            Select a video file from your computer
+          </p>
+          <input id="videoFile" type="file" accept="video/*" />
+          <small style="color: #999"
+            >Supported: MP4, MKV, AVI, MOV (Max 200MB)</small
+          >
+          <button onclick="saveVideo()">Upload</button>
+          <button onclick="closeVideoModal()">Cancel</button>
+        </div>
+      </div>
+
+      <div id="noteModal" class="modal note-modal">
+        <div class="modal-content">
+          <h3>Add Note</h3>
+          <label>Title:</label>
+          <input type="text" id="noteTitle" />
+          <label>Content:</label>
+          <textarea id="noteContent" rows="6"></textarea>
+          <button onclick="submitNote()">Save Note</button>
+          <button onclick="closeNoteModal()">Cancel</button>
+        </div>
+      </div>
+
+      <div id="quizModal" class="modal quiz-modal">
+        <div class="modal-content">
+          <form id="quizForm">
+            <input type="hidden" id="courseId" />
+            <label>Quiz Title:</label>
+            <input type="text" id="quizTitle" required />
+            <label>Passing Score:</label>
+            <input type="number" id="passingScore" value="70" />
+            <label>Max Attempts:</label>
+            <input type="number" id="maxAttempts" value="1" />
+            <div id="questionsContainer"></div>
+            <button type="button" id="addQuestionBtn">➕ Add Question</button>
+            <button type="submit">Submit Quiz</button>
+          </form>
+        </div>
+      </div>
+    </main>
+
+    <!-- Scripts -->
+    <script
+      src="https://unpkg.com/react@18/umd/react.development.js"
+      crossorigin
+    ></script>
+    <script
+      src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+      crossorigin
+    ></script>
+    <script src="admin-dashboard.js" defer></script>
+    <script src="script.js"></script>
+  </body>
+</html>

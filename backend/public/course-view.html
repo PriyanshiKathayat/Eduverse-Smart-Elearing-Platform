@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Course Content - Smart E-Learning</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: #f5f7fa;
+      }
+
+      .course-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem;
+      }
+
+      .course-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+      }
+
+      .course-header h1 {
+        font-size: 2.5rem;
+        margin-bottom: 0.5rem;
+      }
+
+      .course-meta {
+        display: flex;
+        gap: 2rem;
+        font-size: 0.95rem;
+        opacity: 0.9;
+      }
+
+      .course-content {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 2rem;
+        margin-bottom: 2rem;
+      }
+
+      .video-section {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .video-container {
+        position: relative;
+        width: 100%;
+        padding-bottom: 56.25%;
+        margin-bottom: 1.5rem;
+        background: #000;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .video-container video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+
+      .video-list {
+        border-top: 1px solid #e0e0e0;
+        padding-top: 1.5rem;
+      }
+
+      .video-list h3 {
+        margin-bottom: 1rem;
+        color: #333;
+      }
+
+      .video-item {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        border-left: 4px solid #667eea;
+        background: #f9f9f9;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .video-item:hover {
+        background: #efefef;
+      }
+
+      .video-item.active {
+        background: #e8eaf6;
+        border-left-color: #764ba2;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .sidebar-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .sidebar-card h3 {
+        color: #333;
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+      }
+
+      .notes-list {
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      .note-item {
+        padding: 0.75rem;
+        margin-bottom: 0.5rem;
+        border-radius: 6px;
+        background: #f5f5f5;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      .note-item:hover {
+        background: #efefef;
+      }
+
+      .note-item h4 {
+        color: #333;
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+      }
+
+      .note-item p {
+        color: #666;
+        font-size: 0.8rem;
+      }
+
+      .quiz-button {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .quiz-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      .complete-button {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 1rem;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+
+      .complete-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 184, 148, 0.4);
+      }
+
+      .no-content {
+        color: #999;
+        padding: 2rem;
+        text-align: center;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .modal.show {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        padding: 2rem;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+
+      .modal-content h2 {
+        margin-bottom: 1.5rem;
+        color: #333;
+      }
+
+      .modal-content button {
+        padding: 0.75rem 1.5rem;
+        background: #667eea;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-top: 1rem;
+        transition: background 0.3s;
+      }
+
+      .modal-content button:hover {
+        background: #764ba2;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 2rem;
+        color: #667eea;
+      }
+
+      @media (max-width: 768px) {
+        .course-content {
+          grid-template-columns: 1fr;
+        }
+
+        .course-header h1 {
+          font-size: 1.8rem;
+        }
+
+        .course-meta {
+          flex-direction: column;
+          gap: 0.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="course-container">
+      <div id="loadingMessage" class="loading">Loading course...</div>
+
+      <div id="courseContent" style="display: none">
+        <div class="course-header">
+          <h1 id="courseTitle"></h1>
+          <p id="courseDescription"></p>
+          <div class="course-meta">
+            <span>👨‍🏫 Instructor: <strong id="instructorName"></strong></span>
+            <span>📚 Category: <strong id="courseCategory"></strong></span>
+          </div>
+        </div>
+
+        <div class="course-content">
+          <div class="video-section">
+            <div id="videoContainerWrapper">
+              <div class="video-container">
+                <video id="videoPlayer" controls>
+                  <source src="" type="video/mp4" />
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+            </div>
+
+            <div class="video-list" id="videosContainer"></div>
+          </div>
+
+          <div class="sidebar">
+            <div class="sidebar-card">
+              <h3>📝 Course Notes</h3>
+              <div class="notes-list" id="notesContainer"></div>
+            </div>
+
+            <div class="sidebar-card">
+              <h3>❓ Quiz</h3>
+              <button class="quiz-button" onclick="startQuiz()">
+                Take Quiz
+              </button>
+            </div>
+
+            <div class="sidebar-card">
+              <h3>✅ Progress</h3>
+              <p id="progressText">Loading...</p>
+              <button class="complete-button" onclick="completeCourse()">
+                Complete Course
+              </button>
+            </div>
+
+            <a
+              href="index.html"
+              style="text-align: center; color: #667eea; text-decoration: none"
+              >← Back to Dashboard</a
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz Modal -->
+    <div id="quizModal" class="modal">
+      <div class="modal-content">
+        <h2>📝 Course Quiz</h2>
+        <div id="quizContainer"></div>
+      </div>
+    </div>
+
+    <!-- Note Detail Modal -->
+    <div id="noteModal" class="modal">
+      <div class="modal-content">
+        <h2 id="noteTitle"></h2>
+        <div id="noteContent"></div>
+        <button onclick="closeNoteModal()">Close</button>
+      </div>
+    </div>
+
+    <script>
+      const API_BASE = "http://localhost:5000/api";
+      const courseId = new URLSearchParams(window.location.search).get("id");
+      let currentCourse = null;
+      let currentVideoIndex = 0;
+
+      function getAuthHeaders() {
+        const token = localStorage.getItem("accessToken");
+        return {
+          "Content-Type": "application/json",
+          ...(token && { Authorization: `Bearer ${token}` }),
+        };
+      }
+
+      async function loadCourse() {
+        if (!courseId) {
+          document.getElementById("loadingMessage").innerHTML =
+            "No course selected";
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API_BASE}/courses/${courseId}`, {
+            headers: getAuthHeaders(),
+          });
+
+          if (!res.ok) throw new Error("Failed to load course");
+
+          currentCourse = await res.json();
+          renderCourse();
+        } catch (err) {
+          console.error("Error loading course:", err);
+          document.getElementById("loadingMessage").innerHTML =
+            "❌ Failed to load course";
+        }
+      }
+
+      function renderCourse() {
+        document.getElementById("loadingMessage").style.display = "none";
+        document.getElementById("courseContent").style.display = "block";
+
+        document.getElementById("courseTitle").textContent =
+          currentCourse.title;
+        document.getElementById("courseDescription").textContent =
+          currentCourse.description || "No description";
+        document.getElementById("instructorName").textContent =
+          currentCourse.teacher?.name || "Unknown";
+        document.getElementById("courseCategory").textContent =
+          currentCourse.category || "General";
+
+        renderVideos();
+        renderNotes();
+      }
+
+      function renderVideos() {
+        const container = document.getElementById("videosContainer");
+
+        if (!currentCourse.videos || currentCourse.videos.length === 0) {
+          container.innerHTML =
+            '<p class="no-content">No videos available yet</p>';
+          return;
+        }
+
+        container.innerHTML =
+          `<h3>📹 Videos (${currentCourse.videos.length})</h3>` +
+          currentCourse.videos
+            .map(
+              (video, index) => `
+          <div class="video-item ${index === 0 ? "active" : ""}" onclick="playVideo(${index})">
+            <strong>Video ${index + 1}</strong>
+            <p>${video.filename || "Untitled video"}</p>
+          </div>
+        `,
+            )
+            .join("");
+
+        playVideo(0);
+      }
+
+      function playVideo(index) {
+        currentVideoIndex = index;
+        const video = currentCourse.videos[index];
+
+        if (!video || !video.filename) {
+          alert("Video not available");
+          return;
+        }
+
+        // Update active video item
+        document.querySelectorAll(".video-item").forEach((el, i) => {
+          el.classList.toggle("active", i === index);
+        });
+
+        // Set video source
+        const videoPlayer = document.getElementById("videoPlayer");
+        videoPlayer.src = `/uploads/videos/${video.filename}`;
+        videoPlayer.load();
+      }
+
+      function renderNotes() {
+        const container = document.getElementById("notesContainer");
+
+        if (!currentCourse.notes || currentCourse.notes.length === 0) {
+          container.innerHTML = '<p class="no-content">No notes shared yet</p>';
+          return;
+        }
+
+        container.innerHTML = currentCourse.notes
+          .map(
+            (note, index) => `
+        <div class="note-item" onclick="showNote(${index})">
+          <h4>${note.title}</h4>
+          <p>${note.content.substring(0, 50)}...</p>
+        </div>
+      `,
+          )
+          .join("");
+      }
+
+      function showNote(index) {
+        const note = currentCourse.notes[index];
+        document.getElementById("noteTitle").textContent = note.title;
+        document.getElementById("noteContent").innerHTML =
+          `<p>${note.content}</p>`;
+        document.getElementById("noteModal").classList.add("show");
+      }
+
+      function closeNoteModal() {
+        document.getElementById("noteModal").classList.remove("show");
+      }
+
+      function startQuiz() {
+        if (!currentCourse.quizzes || currentCourse.quizzes.length === 0) {
+          alert("No quiz available for this course");
+          return;
+        }
+
+        const quiz = currentCourse.quizzes[0];
+        const quizHTML = `
+        <form id="quizAnswers">
+          ${quiz.questions
+            .map(
+              (q, i) => `
+            <div style="margin-bottom: 1.5rem;">
+              <h4>${i + 1}. ${q.question}</h4>
+              ${q.options
+                .map(
+                  (opt, j) => `
+                <label style="display: block; margin: 0.5rem 0; cursor: pointer;">
+                  <input type="radio" name="q${i}" value="${j}" required />
+                  ${opt}
+                </label>
+              `,
+                )
+                .join("")}
+            </div>
+          `,
+            )
+            .join("")}
+          <button type="submit" style="width: 100%; padding: 0.75rem; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer;">
+            Submit Quiz
+          </button>
+        </form>
+      `;
+
+        document.getElementById("quizContainer").innerHTML = quizHTML;
+        document.getElementById("quizModal").classList.add("show");
+
+        document
+          .getElementById("quizAnswers")
+          .addEventListener("submit", submitQuiz);
+      }
+
+      async function submitQuiz(e) {
+        e.preventDefault();
+
+        const formData = new FormData(e.target);
+        const answers = Array.from(
+          { length: currentCourse.quizzes[0].questions.length },
+          (_, i) => parseInt(formData.get(`q${i}`)),
+        );
+
+        try {
+          const res = await fetch(
+            `${API_BASE}/courses/${courseId}/quizzes/submit`,
+            {
+              method: "POST",
+              headers: getAuthHeaders(),
+              body: JSON.stringify({ courseId, answers }),
+            },
+          );
+
+          const data = await res.json();
+
+          if (res.ok) {
+            const message = data.passed
+              ? `✅ Passed! Score: ${data.percentage}%`
+              : `❌ Failed. Score: ${data.percentage}% (Need ${currentCourse.quizzes[0].passingScore || 70}%)`;
+
+            alert(message);
+            document.getElementById("quizModal").classList.remove("show");
+          } else {
+            alert(data.error || "Quiz submission failed");
+          }
+        } catch (err) {
+          alert("Error submitting quiz: " + err.message);
+        }
+      }
+
+      async function completeCourse() {
+        if (!confirm("Mark this course as complete?")) return;
+
+        try {
+          const res = await fetch(`${API_BASE}/courses/${courseId}/complete`, {
+            method: "POST",
+            headers: getAuthHeaders(),
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            alert("✅ Course completed! Certificate will be emailed soon.");
+            setTimeout(() => {
+              window.location.href = "index.html";
+            }, 2000);
+          } else {
+            alert(data.error || "Failed to complete course");
+          }
+        } catch (err) {
+          alert("Error: " + err.message);
+        }
+      }
+
+      // Load course on page load
+      document.addEventListener("DOMContentLoaded", loadCourse);
+    </script>
+  </body>
+</html>

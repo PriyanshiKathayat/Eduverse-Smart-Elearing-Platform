@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login - Smart E-Learning</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="main-header">
+      <nav class="navbar">
+        <ul>
+          <li><a href="index.html#hero">Home</a></li>
+          <li><a href="index.html#featured">Courses</a></li>
+          <li><a href="index.html#registerSection">Register</a></li>
+          <li><a href="index.html#logoutLink">Logout</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section class="auth-section">
+        <div class="auth-container">
+          <h2>Login</h2>
+          <input id="loginEmail" placeholder="Email" />
+          <input id="loginPassword" type="password" placeholder="Password" />
+          <button onclick="login()">Login</button>
+          <p><a href="register.html">Don't have account? Register</a></p>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+      // Override login function to redirect to index.html
+      const originalLogin = window.login;
+      window.login = async function () {
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+
+        if (!email || !password) return alert("Please fill all fields");
+
+        try {
+          const res = await fetch(`${API_BASE}/auth/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            let userRole = data.user.role;
+            if (data.user.id === ADMIN_ID) {
+              userRole = "admin";
+            }
+
+            localStorage.setItem("accessToken", data.accessToken);
+            localStorage.setItem("refreshToken", data.refreshToken);
+            localStorage.setItem("role", userRole);
+            localStorage.setItem("userId", data.user.id);
+
+            alert("✅ Login successful! Redirecting...");
+            // Redirect to index.html - will load dashboard
+            window.location.href = "index.html";
+          } else {
+            alert(data.msg || data.error || "Login failed");
+          }
+        } catch (err) {
+          alert("Login error: " + err.message);
+        }
+      };
+
+      // Simple direct navbar fix - no dependencies
+      document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".navbar a").forEach((link) => {
+          link.style.cursor = "pointer";
+          link.addEventListener("click", (e) => {
+            e.preventDefault();
+            const href = link.getAttribute("href");
+            console.log("Navbar clicked:", href); // Debug log
+
+            if (href.includes("logout")) {
+              localStorage.clear();
+              alert("Logged out");
+              location.reload();
+              return;
+            }
+
+            if (href.includes("index.html")) {
+              window.location.href = href;
+            } else {
+              window.location.href = "index.html#" + href.slice(1);
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - Smart E-Learning</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="main-header">
+      <nav class="navbar">
+        <ul>
+          <li><a href="index.html#hero">Home</a></li>
+          <li><a href="index.html#featured">Courses</a></li>
+          <li><a href="index.html#loginSection">Login</a></li>
+          <li><a href="index.html#logoutLink">Logout</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section class="auth-section">
+        <div class="auth-container">
+          <h2>Register</h2>
+          <input id="registerName" placeholder="Name" />
+          <input id="registerEmail" placeholder="Email" />
+          <input id="registerPassword" type="password" placeholder="Password" />
+          <select id="registerRole">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+            <option value="admin">Admin</option>
+          </select>
+          <button onclick="register()">Register</button>
+          <p>
+            <a href="index.html#loginSection">Already have account? Login</a>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+      // Override register function to redirect after successful registration
+      const originalRegister = window.register;
+      window.register = async function () {
+        const name = document.getElementById("registerName").value;
+        const email = document.getElementById("registerEmail").value;
+        const password = document.getElementById("registerPassword").value;
+        const role = document.getElementById("registerRole").value;
+
+        if (!name || !email || !password)
+          return alert("Please fill all fields");
+
+        try {
+          const res = await fetch(`${API_BASE}/auth/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name, email, password, role }),
+          });
+          const data = await res.json();
+
+          if (res.ok) {
+            alert("✅ Registration successful! Redirecting to login...");
+            // Redirect to index.html with login section open
+            window.location.href = "index.html#loginSection";
+          } else {
+            alert(data.error || data.msg || "Register failed");
+          }
+        } catch (err) {
+          alert("Register error: " + err.message);
+        }
+      };
+
+      // Simple direct navbar fix - no dependencies
+      document.addEventListener("DOMContentLoaded", () => {
+        document.querySelectorAll(".navbar a").forEach((link) => {
+          link.style.cursor = "pointer";
+          link.addEventListener("click", (e) => {
+            e.preventDefault();
+            const href = link.getAttribute("href");
+            console.log("Navbar clicked:", href); // Debug log
+
+            if (href.includes("logout")) {
+              localStorage.clear();
+              alert("Logged out");
+              location.reload();
+              return;
+            }
+
+            if (href.includes("index.html")) {
+              window.location.href = href;
+            } else {
+              window.location.href = "index.html#" + href.slice(1);
+            }
+          });
+        });
+      });
+    </script>
+  </body>
+</html>
